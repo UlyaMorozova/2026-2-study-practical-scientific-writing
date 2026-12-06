@@ -1,0 +1,34 @@
+\documentclass[border=1cm]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{math}
+
+\newcommand\Square[2]{
+  \fill #1 rectangle ++(#2,#2);
+}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzmath{
+  function carpet(\x, \y, \s, \d) {
+    if (\d == 0) then {
+      { \Square{(\x,\y)}{\s}; };
+    } else {
+      \ns = \s / 3;
+      for \i in {0,1,2} {
+        for \j in {0,1,2} {
+          if !((\i == 1) && (\j == 1)) then {
+            carpet(\x + \i*\ns, \y + \j*\ns, \ns, \d - 1);
+          };
+        };
+      };
+    };
+  };
+  \S = 4.5;
+  for \d in {0,...,3} {
+    \x = (\S + 1) * mod(\d, 2);
+    \y = int(\d / 2) * (\S + 1);
+    carpet(\x, -\y, \S, \d);
+  };
+}
+\end{tikzpicture}
+\end{document}
