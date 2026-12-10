@@ -1,0 +1,143 @@
+\documentclass[preprint,11pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\journal{Computer Networks}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Modeling of the DECT-2020 Sink Using a Discrete-Time Queueing System with Batch Service}
+
+\author[rudn]{U.~Morozova\corref{cor1}}
+\ead{morozova-uk@rudn.ru}
+
+\author[rudn]{E.~Bobrikova}
+\ead{bobrikova-ev@rudn.ru}
+
+\author[rudn,frccsc]{Yu.~Gaidamaka}
+\ead{gaydamaka-yuv@rudn.ru}
+
+\cortext[cor1]{Corresponding author}
+
+\affiliation[rudn]{organization={RUDN University},
+            addressline={6 Miklukho-Maklaya St},
+            city={Moscow},
+            postcode={117198},
+            country={Russian Federation}}
+
+\affiliation[frccsc]{organization={Federal Research Center ``Computer Science and Control'' of the Russian Academy of Sciences (FRC CSC RAS)},
+            addressline={44-2 Vavilov St},
+            city={Moscow},
+            postcode={119333},
+            country={Russian Federation}}
+
+\date{\today}
+
+\begin{abstract}
+DECT-2020 New Radio (NR) is a wireless standard designed for large-scale Internet of Things (IoT) deployments with massive numbers of connected devices. In such decentralized topologies, a sink node aggregates traffic from multiple end transmitters. This paper models a DECT-2020 sink as a discrete-time batch service queueing system with variable-size batch arrivals, where data packets are processed in groups under a half-duplex regime. Using the probability generating function (PGF) method, we derive key performance metrics including the stationary sojourn time and the Peak Age of Information (PAoI), which characterizes data freshness. Numerical experiments demonstrate how the offered traffic load $\rho$ and batch sizes affect latency and data freshness under Near-URLLC requirements.
+\end{abstract}
+
+\begin{keyword}
+DECT-2020 NR \sep Age of Information \sep queueing theory \sep batch service \sep discrete-time Markov chain
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+DECT-2020 New Radio (NR) is an ETSI-standardized wireless communication protocol~\cite{DECT-1,DECT-2,DECT-3,DECT-4} developed to support massive machine-type communications (mMTC) and ultra-reliable low-latency communications (URLLC) in 5G and beyond networks. Operating in the license-free 1880--1930~MHz frequency band, DECT-2020 NR enables decentralized, infrastructure-free mesh deployments capable of serving up to one million devices per square kilometer~\cite{5G}.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig/dect.pdf}
+    \caption{Decentralized mesh network topology of DECT-2020 NR}
+    \label{fig:topology}
+\end{figure}
+
+As illustrated in Fig.~\ref{fig:topology}, each radio device ($\mathrm{RD}$) in a DECT-2020 NR network can operate as a portable termination ($\mathrm{RD_{PT}}$), a relay node ($\mathrm{RD_{PT,FT}}$), or a sink node ($\mathrm{RD_{FT}}$). Because current DECT-2020 implementations operate primarily in half-duplex mode, a receiving node alternates between time slots dedicated to collecting packets from child nodes and time slots dedicated to forwarding accumulated packets toward the core network.
+
+The study of queueing systems with bulk service originated in the classical works of Bailey~\cite{42} and Downton~\cite{60}, and was extended to systems with both bulk arrivals and bulk service by Miller~\cite{101}. Analytical techniques based on Rouch\'e's theorem~\cite{57}, the general bulk service rule by Neuts~\cite{93}, and the foundational monograph by Chaudhry and Templeton~\cite{51} established the mathematical framework for batch queues, later applied to discrete-time buffers~\cite{Gupta} and telecommunication signaling links~\cite{Pershakov}. With the emergence of DECT-2020 NR~\cite{near-URLLC}, batch queueing models have regained practical importance for evaluating latency and Age of Information (AoI)~\cite{AoI}.
+
+\section{Materials and Methods}
+
+We model a single-cluster DECT-2020 network consisting of $D$ end devices $\mathrm{RD_{PT}}$ and one sink $\mathrm{RD_{FT}}$ as an infinite-buffer discrete-time queueing system $Geo^{[1,A]}|Geo^{[B]}|1|\infty$ under the Late Arrival (LA) discipline~\cite{Gupta}. Here, the maximum arrival batch size is $A = \min(D, R)$, where $R$ is the number of random-access subslots per time slot, and $B$ denotes the fixed service batch size determined by the uplink channel rate.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig/time-diagram.pdf}
+    \caption{Time diagram of the discrete-time Late Arrival system}
+    \label{fig:time}
+\end{figure}
+
+In each time slot Fig.~\ref{fig:time}, a batch of packets arrives with probability $a$ (complement $\overline{a} = 1 - a$), and a batch of size $B$ completes service with probability $b$ (complement $\overline{b} = 1 - b$). The arrival batch size follows the distribution $\{l_i,\, i = 1, \ldots, A\}$ with probability generating function (PGF) $L(z) = \sum_{i=1}^{A} l_i z^i$ and mean $\hat{l} = \sum_{i=1}^{A} i l_i$. Let $Q^-(n)$ be the discrete-time Markov chain (DTMC) representing the number of packets in the system immediately after an arrival epoch at the end of slot $n$. The steady-state condition holds if the offered load $\rho$ satisfies
+\begin{equation}\label{eqn:steady}
+    \rho = \frac{a\hat{l}}{bB} < 1.
+\end{equation}
+
+% Многострочная система уравнений равновесия для стационарных вероятностей p_i
+\begin{align}\label{eqn:sys_of_eqs}
+    p_i &= \sum_{j=0}^{i-1} p_j a l_{i-j} + p_i \overline{a} + \sum_{j=B}^{B+i-1} p_j b a l_{i-j+B} + p_{i+B} b \overline{a}, \quad 0 \leq i \leq B-1, \nonumber\\
+    p_i &= \sum_{j=0}^{B-1} p_j a l_{i-j} + \sum_{j=B}^{i-1} p_j (\overline{b} a l_{i-j} + b a l_{i-j+B}) + p_i (\overline{b}\overline{a} + b a l_B) \nonumber\\
+        &\quad + \sum_{j=i+1}^{B+i-1} p_j b a l_{i-j+B} + p_{i+B} b \overline{a}, \quad B \leq i \leq A, \\
+    p_i &= \sum_{j=i-A}^{B-1} p_j a l_{i-j} + \sum_{j=\max(B,i-A)}^{i-A+B-1} p_j \overline{b} a l_{i-j} + \sum_{j=i-A+B}^{i-1} p_j (\overline{b} a l_{i-j} + b a l_{i-j+B}) \nonumber\\
+        &\quad + p_i (\overline{b}\overline{a} + b a l_B) + \sum_{j=i+1}^{B+i-1} p_j b a l_{i-j+B} + p_{i+B} b \overline{a}, \quad i > A. \nonumber
+\end{align}
+
+Applying the PGF transformation $P(z) = \sum_{i=0}^{\infty} p_i z^i$ to~\eqref{eqn:sys_of_eqs} and determining the $B-1$ roots $|z_j| < 1$ inside the unit circle via Rouch\'e's theorem~\cite{57} together with the normalization condition $\sum_{i=0}^{B-1} p_i = 1 - \rho/B$, we obtain
+\begin{equation}\label{eqn:pgf_full}
+    P(z) = \frac{(-1)^{B-2} b (\overline{a} + a L(z)) \left(1 - \frac{\rho}{B}\right) \sum_{i=0}^{B-1} z^i}{a \overline{b} l_A \prod_{j=B}^{A+B} (z - z_j) \prod_{j=1}^{B-1} (z_j - 1)}.
+\end{equation}
+
+To evaluate data freshness at the sink~\cite{AoI}, we introduce the interarrival time PGF $\alpha(z) = az/(1-\overline{a}z)$, the service time PGF $\beta(z) = bz/(1-\overline{b}z)$, and the waiting time PGF $\mathcal{W}(z) = \omega_0(z)\omega_1(z)$, where $\omega_0(z)$ corresponds to the first packet in a batch and $\omega_1(z) = (1 - L(\beta(z))) / (\hat{l}(1 - \beta(z)))$ accounts for intra-batch waiting. Since Peak Age of Information (PAoI) is the sum of interarrival time $\xi$, waiting time $\omega$, and service time $\eta$, its PGF is $\Delta^P(z) = \alpha(z)\mathcal{W}(z)\beta(z)$, yielding the mean PAoI:
+\begin{equation}\label{eqn:mean_paoi}
+    \overline{\Delta}^P = \frac{1}{a\hat{l}} + \overline{v}, \quad \text{where } \overline{v} = \mathcal{W}'(1) + \frac{1}{b}.
+\end{equation}
+
+\section{Results and Discussion}
+
+Numerical experiments were conducted for a DECT-2020 NR cluster with $D = 4$ end devices using the baseline parameters summarized in Table~\ref{tab:params}.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Simulation parameters of the DECT-2020 NR cluster}
+    \label{tab:params}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Notation} & \textbf{Description} & \textbf{Value} \\
+        \midrule
+        $A$ & Maximum arrival batch size & $4\text{ packets}$ \\
+        $B$ & Fixed service batch size & $3\text{ packets}$ \\
+        $\Delta$ & Time slot duration & $1\text{ ms}$ \\
+        $b$ & Batch service completion probability per slot & $0.8$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Fig.~\ref{fig:aver_PAoI} illustrates the dependence of the average Peak Age of Information $\overline{\Delta}^P$ on the offered traffic load $\rho$ defined in~\eqref{eqn:steady}.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig/average_paoi.pdf}
+    \caption{Average Peak Age of Information $\overline{\Delta}^P$ versus offered load $\rho$}
+    \label{fig:aver_PAoI}
+\end{figure}
+
+At low traffic loads ($\rho \to 0$), packet batches arrive infrequently, resulting in large interarrival intervals $1/(a\hat{l})$ and elevated PAoI values. As $\rho$ increases, updates become more frequent and $\overline{\Delta}^P$ decreases until reaching a global minimum. Beyond this optimal operating point, queue congestion dominates and the waiting time $\overline{w}$ grows rapidly. Under Near-URLLC latency constraints ($< 100\text{ ms}$)~\cite{near-URLLC}, the acceptable normalized load interval for the cluster is $\rho \in (0.24, 0.97)$, corresponding to an arrival intensity $a\hat{l} \in (0.71, 2.9)$ packets per slot.
+
+\section{Conclusion}
+
+In this work, an analytical queueing model of a DECT-2020 NR sink node was formulated as a discrete-time $Geo^{[1,A]}|Geo^{[B]}|1|\infty$ system with batch arrivals and batch service. Closed-form expressions for the stationary queue-length PGF and the average Peak Age of Information were derived. The results provide practical guidelines for selecting traffic load regimes that satisfy Near-URLLC data freshness requirements in industrial IoT clusters.
+
+\section*{Acknowledgments}
+
+This publication has been prepared with the support of the Russian Science Foundation (RSF), project No.~24-19-00804.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}
